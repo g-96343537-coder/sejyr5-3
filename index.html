@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五年级历史测验：君主制度是国家主权的支柱</title>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+body {
+  font-family: "ZCOOL KuaiLe", "Microsoft YaHei", sans-serif;
+  font-size: 18px; 
+  background: url('https://img95.699pic.com/photo/50365/0683.jpg_wh860.jpg') no-repeat center center fixed;
+  background-size: cover;
+  padding: 20px;
+  color: #000;
+  overflow-x: hidden;
+}
+
+h1 {
+  font-size: 2.4rem;
+  text-align: center;
+  margin-bottom: 20px;
+  color: #2c3e50;
+  text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
+}
+
+#q-index {
+  font-size: 1.6rem;
+  margin-bottom: 15px;
+}
+
+#quiz-container {
+  background: rgba(255,255,255,0.9);
+  padding: 24px 28px;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 20px rgba(255,255,255,0.2) inset;
+  backdrop-filter: blur(6px);
+  max-width: 900px;
+  margin: auto;
+  opacity: 0.8;
+  animation: fadeIn 0.8s forwards, floatUpDown 3s ease-in-out infinite alternate;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floatUpDown {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-6px); }
+}
+
+#question {
+  font-size: 2rem;
+  margin-bottom: 25px;
+  line-height: 1.4;
+  color: #2c3e50;
+}
+
+.opt {
+  font-size: 1.8rem;
+  padding: 16px 22px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  border: 3px solid #d0d0d0;
+  background: rgba(255,255,255,0.95);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.opt:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+}
+.opt.correct { background: rgba(90, 220, 100,0.9); border-color: #56d56c; color: white; }
+.opt.wrong { background: rgba(255, 200, 200,0.9); border-color: #ff7b7b; }
+
+#nextBtn, #finishBtn {
+  font-size: 1.8rem;
+  padding: 14px 28px;
+  background: #7dbbff;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  margin-top: 20px;
+  color: white;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+}
+#nextBtn:hover, #finishBtn:hover { background: #5ca0e5; }
+#nextBtn:disabled { background: #ccc; cursor: not-allowed; }
+
+#finishBtn { display:none; }
+#restart {
+  font-size: 1.3rem;
+  padding: 8px 18px;
+  margin-left: 12px;
+  background-color: #f1c40f;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.score {
+  font-size: 1.6rem;
+  margin-top: 15px;
+}
+#result {
+  margin-top: 25px;
+  font-size: 2rem;
+  font-weight: bold;
+  text-align: center;
+  color: #e67e22;
+  white-space: pre-line;
+}
+</style>
+</head>
+<body>
+<h1>五年级历史：君主制度课本练习</h1>
+
+<div id="quiz-container">
+  <div id="q-index">第 <span id="cur">1</span> / <span id="total">0</span> 题</div>
+  <div id="question"></div>
+  <div id="options"></div>
+  <div class="controls">
+    <div class="score" id="score">得分：0</div>
+    <button id="nextBtn" disabled>下一题</button>
+    <button id="finishBtn">完成测验</button>
+    <button id="restart">重做</button>
+  </div>
+  <div id="result"></div>
+</div>
+
+<script>
+// ====== 课本内容题库 ======
+const rawData = `
+1,“政权”是指君主统治的州属或国家。 A. 正确 B. 错误,A
+2,君主制度源自早期马来王国。 A. 正确 B. 错误,A
+3,关于“州元首”的说明，以下哪项是正确的？ A. 由拉惹委任 B. 由苏丹委任 C. 由国家元首委任 D. 由人民选出,C
+4,君臣协议是哪两位人物之间达成的？ A. 斯里德里布阿纳与德芒乐巴尔达温 B. 拜里米苏拉与马六甲人民 C. 汉都亚与汉惹拔 D. 苏丹与英国参政司,A
+5,在日据时期，苏丹的权力情况如何？ A. 绝对权力仍获保留 B. 失去了所有地位 C. 仅保留伊斯兰教和马来习俗领袖地位 D. 兼任日本总督,C
+6,国家元首制度是在什么时候确立的？ A. 马六甲王朝时期 B. 英殖民时期 C. 日据时期 D. 独立后,D
+7,我国的君主制度始于早期马来王国，谁是州的最高统治者？ A. 州元首 B. 首相 C. 拉惹或苏丹 D. 参政司,C
+8,《马来纪年》记载了君主与人民之间的什么协议？ A. 贸易协议 B. 君臣协议 C. 停战协议 D. 独立协议,B
+9,什么象征了拉惹或者苏丹对其政府的权力？ A. 宪法 B. 旗帜 C. 王权 D. 法律,C
+10,如果人民背叛君主，根据君臣协议将会遭受什么？ A. 奖赏 B. 相应的惩罚（遭殃） C. 驱逐出境 D. 没收财产,B
+11,拉惹和苏丹的权力在什么时代开始被削弱？ A. 早期马来王国时代 B. 独立后的时代 C. 英国殖民统治时代 D. 马六甲王朝时代,C
+`;
+
+const data = rawData.trim().split("\n").map(line=>{
+  const parts = line.split(",");
+  const answer = parts.pop().trim().toUpperCase();
+  const qid = parts.shift();
+  const full = parts.join(",").trim();
+  const optStart = full.indexOf("A.");
+  const qtext = full.slice(0, optStart).trim();
+  const optRaw = full.slice(optStart);
+  const optParts = optRaw.split(/\s(?=[A-D]\.\s)/).map(s=>s.trim());
+  const opts = optParts.map(op => op.replace(/^[A-D]\.\s*/, ""));
+  return { q: qtext, options: opts, answer: {A:0,B:1,C:2,D:3}[answer] };
+});
+
+let current=0, score=0, answered=false;
+document.getElementById('total').textContent = data.length;
+
+function loadQuestion(){
+  answered=false;
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('finishBtn').style.display = 'none';
+  document.getElementById('result').textContent = '';
+  const q = data[current];
+  document.getElementById('question').innerHTML = q.q;
+  document.getElementById('cur').textContent = current+1;
+
+  const optsDiv = document.getElementById('options');
+  optsDiv.innerHTML = '';
+  q.options.forEach((opt,i)=>{
+    const div = document.createElement('div');
+    div.className='opt';
+    div.innerHTML = opt;
+    div.addEventListener('click',()=>selectOption(div,i));
+    optsDiv.appendChild(div);
+  });
+}
+
+function selectOption(el,index){
+  if(answered) return;
+  answered=true;
+  const q = data[current];
+  const all = document.querySelectorAll('.opt');
+  all.forEach((d,i)=>{ 
+    if(i===q.answer) d.classList.add('correct'); 
+  });
+  if(index!==q.answer) el.classList.add('wrong');
+  else score++;
+  document.getElementById('score').textContent='得分：'+score+' / '+data.length;
+
+  if(current === data.length-1){
+    document.getElementById('finishBtn').style.display='inline-block';
+    document.getElementById('nextBtn').style.display='none';
+  } else {
+    document.getElementById('nextBtn').disabled=false;
+  }
+}
+
+document.getElementById('nextBtn').addEventListener('click',()=>{
+  current++;
+  loadQuestion();
+});
+
+document.getElementById('finishBtn').addEventListener('click',()=>{
+  let msg = "";
+  if(score === data.length) msg = "🎉 完美！你是历史小博士！💯";
+  else if(score >= data.length * 0.7) msg = "🎉 太棒了！课本内容掌握得很好！💪";
+  else msg = "💪 还要再努力一点，多看几遍课本哦！📚";
+  
+  document.getElementById('result').textContent = `最终得分：${score} / ${data.length} \n ${msg}`;
+  document.getElementById('finishBtn').style.display='none';
+});
+
+document.getElementById('restart').addEventListener('click',()=>{
+  if(confirm('确定重做课本练习吗？')){
+    current=0;
+    score=0;
+    document.getElementById('score').textContent='得分：0 / '+data.length;
+    document.getElementById('nextBtn').style.display='inline-block';
+    document.getElementById('nextBtn').disabled=true;
+    loadQuestion();
+  }
+});
+
+loadQuestion();
+</script>
+</body>
+</html>
